@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, slug TEXT UNIQUE, name_ar TEXT, name_en TEXT, desc_ar TEXT, desc_en TEXT, color TEXT, price INTEGER NOT NULL DEFAULT 0, unit_cost INTEGER NOT NULL DEFAULT 0, image TEXT, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS stock(product_id INTEGER, size TEXT, qty INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(product_id,size));
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, code TEXT UNIQUE, name TEXT, phone TEXT, city TEXT, address TEXT, notes TEXT, payment_method TEXT, payment_ref TEXT, payment_status TEXT DEFAULT 'pending', status TEXT DEFAULT 'new', subtotal INTEGER, shipping INTEGER, total INTEGER, created_at TEXT);
+CREATE TABLE IF NOT EXISTS order_items(id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, name TEXT, size TEXT, qty INTEGER, price INTEGER, unit_cost INTEGER);
+CREATE TABLE IF NOT EXISTS order_events(id INTEGER PRIMARY KEY, order_id INTEGER, status TEXT, ts TEXT);
+CREATE TABLE IF NOT EXISTS expenses(id INTEGER PRIMARY KEY, date TEXT, category TEXT, note TEXT, amount INTEGER);
+CREATE TABLE IF NOT EXISTS batches(id INTEGER PRIMARY KEY, date TEXT, product_id INTEGER, sizes TEXT, qty INTEGER, total_cost INTEGER, paid INTEGER DEFAULT 0, note TEXT);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS login_attempts(ip TEXT PRIMARY KEY, n INTEGER, t INTEGER);
+INSERT OR IGNORE INTO settings VALUES('shipping_fee','60'),('instapay_handle',''),('vodafone_number',''),('whatsapp',''),('store_note','');
