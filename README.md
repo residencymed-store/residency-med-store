@@ -1,38 +1,33 @@
-# Residency Med store
+# Residency Med store (Cloudflare Workers + D1)
 
-Buyer storefront + seller dashboard. Node 22+, no npm packages, SQLite built into Node. Free to run.
+Storefront (/) and seller dashboard (/admin). Arabic + English, burgundy and navy. Egypt only. COD, InstaPay, Vodafone Cash (InstaPay and Vodafone are manual: the buyer sends the money and types the reference, the seller presses "Mark paid"; there is no payment gateway).
+Free: Cloudflare Workers free plan + D1 free plan (no card needed; check Cloudflare's current limits).
 
-## Run on your computer
-    node seed.js --demo          # optional: fake demo data (skip --demo for a clean start)
-    ADMIN_PASSWORD=your-password node server.js
-    Store:     http://localhost:3000
-    Seller:    http://localhost:3000/admin
+## Files
+- src/index.js: the Worker (API + auth). public/: pages, css, js, images (static assets).
+- wrangler.jsonc: Worker config. D1 binding is named DB, assets binding ASSETS from ./public.
+- schema.sql: all tables + the 4 products at price 0 and stock 0. Paste into the D1 console, or run with wrangler. Safe to run twice.
+- migrations/0001_init.sql, seed.sql: the same thing split in two (used by `npm run db:remote`).
+- test.mjs: 37 checks (see below).
 
-## What works end to end
-- Buyer: products with live stock per size, cart, checkout (name, phone, city, address), COD / InstaPay / Vodafone Cash, order code, order tracking by code + phone. Arabic (RTL) and English.
-- Seller (password login): orders and status flow (new, confirmed, shipped, delivered, cancelled), mark paid, stock per size, prices and unit costs, factory batches (adds stock, tracks what you owe the factory), expenses, profit and cash balance, settings (shipping fee, InstaPay address, Vodafone number).
-- Server checks prices and stock itself (a buyer cannot change prices from the browser). Cancelling an order returns stock.
+## Deploy (dashboard or CLI)
+1. Create the D1 database named residency-med-db (Cloudflare dashboard > Storage & databases > D1, or `npx wrangler d1 create residency-med-db`). Copy its database_id into wrangler.jsonc (replace REPLACE_WITH_DATABASE_ID).
+2. Create the tables: open the D1 console and paste schema.sql, or `npx wrangler d1 execute DB --remote --file=schema.sql`.
+3. Set the seller password as a secret (no default exists; without it the login answers 503): `npx wrangler secret put ADMIN_PASSWORD`. Use a long password.
+4. Deploy: `npm install && npx wrangler deploy`. Or connect the GitHub repo in Cloudflare (Workers > Create > Import a repository), with build command empty and deploy command `npx wrangler deploy`, then add ADMIN_PASSWORD under Settings > Variables and Secrets (type Secret).
+5. Open https://residency-med-store.<your-subdomain>.workers.dev and /admin. Log in, set prices, stock, InstaPay handle and Vodafone number in Settings.
+6. Check once: place a test order, see it in /admin > Orders, change its status, then cancel it (stock comes back).
 
-## What is NOT automatic
-- InstaPay / Vodafone Cash are manual: the buyer sends the money and types the reference; you check your own app and press "Mark paid". There is no payment gateway.
-- No emails/SMS/WhatsApp notifications. No courier integration. No customer accounts.
-- Product prices are 0 until you set them (demo data uses fake prices). Images are AI concept renders: replace public/img/* with real photos.
+## Run and test on your computer
+    npm install
+    echo 'ADMIN_PASSWORD=test-pass-123' > .dev.vars
+    npm run db:local
+    npx wrangler dev --port 8787          # in another terminal:
+    BASE=http://localhost:8787 ADMIN_PASSWORD=test-pass-123 node test.mjs
+Note: the last test locks the login for 15 minutes after 8 wrong tries (rate limit); clear it with `npx wrangler d1 execute DB --local --command "DELETE FROM login_attempts"`.
 
-## Going live on a free host (deploy steps)
-Start command: `node start.js` (or `npm start`). Node 22+. Health check path: `/healthz`.
-
-Environment variables:
-- ADMIN_PASSWORD (required): the seller dashboard password. Choose a long one.
-- PORT: set by most hosts automatically.
-- DATA_DIR: folder for the local SQLite file (default ./data). Only keeps data across restarts if the host gives a persistent disk.
-- TURSO_URL and TURSO_TOKEN (recommended on free hosts): free cloud backup so orders and stock survive restarts and redeploys.
-
-Keep data on a free host with Turso (free plan, check current limits):
-1. Create a free account at turso.tech, create a database.
-2. Copy its URL (starts with libsql://) and create a database token.
-3. Put them in the host's env vars as TURSO_URL and TURSO_TOKEN.
-4. Deploy. After every change the app copies the database to Turso (a few hundred ms later). On a fresh start with an empty disk it restores from Turso. First start with an empty Turso seeds the 4 products (price 0).
-Honest limits: this backup was tested against a local mock of the Turso API, not a real Turso account, so test it once after deploy (change a setting, redeploy, check it is still there). A change made in the last fraction of a second before a crash can be lost. Meant for one seller and low traffic.
-
-Free hosts (check current limits): Render free web service sleeps after 15 minutes idle (first visit then takes about a minute to wake) and has no persistent disk on the free plan, so use Turso. Other hosts that run Node work the same way.
-A custom domain and HTTPS on your own domain cost money (domain is a yearly fee); the host's free subdomain works at first.
+## Honest notes
+- Images are AI concept renders. Replace public/img/* with real photos.
+- Seller login is a signed cookie valid for 24 hours. Changing the ADMIN_PASSWORD secret logs everyone out. Log out only clears the cookie in that browser.
+- No emails/SMS/WhatsApp notifications, no courier integration, no customer accounts.
+- A custom domain costs money; the free workers.dev address works.

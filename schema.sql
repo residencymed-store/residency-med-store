@@ -1,0 +1,32 @@
+-- Paste into the D1 console (or: wrangler d1 execute DB --remote --file=schema.sql). Safe to run twice.
+CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, slug TEXT UNIQUE, name_ar TEXT, name_en TEXT, desc_ar TEXT, desc_en TEXT, color TEXT, price INTEGER NOT NULL DEFAULT 0, unit_cost INTEGER NOT NULL DEFAULT 0, image TEXT, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS stock(product_id INTEGER, size TEXT, qty INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(product_id,size));
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, code TEXT UNIQUE, name TEXT, phone TEXT, city TEXT, address TEXT, notes TEXT, payment_method TEXT, payment_ref TEXT, payment_status TEXT DEFAULT 'pending', status TEXT DEFAULT 'new', subtotal INTEGER, shipping INTEGER, total INTEGER, created_at TEXT);
+CREATE TABLE IF NOT EXISTS order_items(id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, name TEXT, size TEXT, qty INTEGER, price INTEGER, unit_cost INTEGER);
+CREATE TABLE IF NOT EXISTS order_events(id INTEGER PRIMARY KEY, order_id INTEGER, status TEXT, ts TEXT);
+CREATE TABLE IF NOT EXISTS expenses(id INTEGER PRIMARY KEY, date TEXT, category TEXT, note TEXT, amount INTEGER);
+CREATE TABLE IF NOT EXISTS batches(id INTEGER PRIMARY KEY, date TEXT, product_id INTEGER, sizes TEXT, qty INTEGER, total_cost INTEGER, paid INTEGER DEFAULT 0, note TEXT);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS login_attempts(ip TEXT PRIMARY KEY, n INTEGER, t INTEGER);
+INSERT OR IGNORE INTO settings VALUES('shipping_fee','60'),('instapay_handle',''),('vodafone_number',''),('whatsapp',''),('store_note','');
+-- 4 concept products, price 0 and stock 0 (set real values in the seller dashboard)
+INSERT OR IGNORE INTO products(slug,name_ar,name_en,desc_ar,desc_en,color,price,unit_cost,image) VALUES('heart-back','هودي القلب · ضهر','Heart Back Hoodie','قلب تشريحي كبير على الضهر بالنبيتي والكحلي.','A large anatomical heart across the back in burgundy and navy.','Navy',0,0,'heart-back.jpg');
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'S',0 FROM products WHERE slug='heart-back';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'M',0 FROM products WHERE slug='heart-back';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'L',0 FROM products WHERE slug='heart-back';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'XL',0 FROM products WHERE slug='heart-back';
+INSERT OR IGNORE INTO products(slug,name_ar,name_en,desc_ar,desc_en,color,price,unit_cost,image) VALUES('brain-chest','هودي المخ · صدر','Brain Chest Hoodie','مخ كبير على الصدر بخيوط نبيتي وكحلي.','A large brain on the chest in burgundy and navy.','Navy',0,0,'brain-chest.jpg');
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'S',0 FROM products WHERE slug='brain-chest';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'M',0 FROM products WHERE slug='brain-chest';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'L',0 FROM products WHERE slug='brain-chest';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'XL',0 FROM products WHERE slug='brain-chest';
+INSERT OR IGNORE INTO products(slug,name_ar,name_en,desc_ar,desc_en,color,price,unit_cost,image) VALUES('mini-brain','هودي المخ الصغير','Mini Brain Hoodie','مخ صغير مطرز على الصدر الشمال.','A small embroidered brain on the left chest.','Burgundy',0,0,'burgundy.jpg');
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'S',0 FROM products WHERE slug='mini-brain';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'M',0 FROM products WHERE slug='mini-brain';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'L',0 FROM products WHERE slug='mini-brain';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'XL',0 FROM products WHERE slug='mini-brain';
+INSERT OR IGNORE INTO products(slug,name_ar,name_en,desc_ar,desc_en,color,price,unit_cost,image) VALUES('heart-compass','هودي القلب · بوصلة','Heart Compass Hoodie','قلب نبيتي وكحلي داخل دايرة بوصلة على الضهر.','A burgundy and navy heart inside a compass ring on the back.','Navy',0,0,'navy-back.jpg');
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'S',0 FROM products WHERE slug='heart-compass';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'M',0 FROM products WHERE slug='heart-compass';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'L',0 FROM products WHERE slug='heart-compass';
+INSERT OR IGNORE INTO stock(product_id,size,qty) SELECT id,'XL',0 FROM products WHERE slug='heart-compass';

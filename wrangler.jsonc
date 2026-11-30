@@ -1,0 +1,9 @@
+{
+  "name": "residency-med-store",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/healthz", "/admin"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "residency-med-db", "database_id": "369f09e0-28e1-43fe-918d-2028751e40d1", "migrations_dir": "migrations" }
+  ]
+}
